@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% set url_actu = url('app_actualite_details', {id: actualite.id}) %}
+{% set mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
+{% set resume = actualite.description|striptags|trim %}
+
+{% block title %}{{ actualite.titre }} · {{ parametres.site_name|default('AG35') }}{% endblock %}
+{% block meta_description %}{{ resume|length > 160 ? resume|slice(0, 157)|trim ~ '…' : resume }}{% endblock %}
+{% block og_title %}{{ actualite.titre }}{% endblock %}
+{% block og_description %}{{ resume|length > 160 ? resume|slice(0, 157)|trim ~ '…' : resume }}{% endblock %}
+{% block og_url %}{{ url_actu }}{% endblock %}
+{% block og_image %}{{ actualite.imageName ? absolute_url(asset('img/' ~ actualite.imageName)) : absolute_url(asset('img/logo_ag35.png')) }}{% endblock %}
+
+{% block body %}
+	{% include 'components/page_hero.html.twig' with {
+		title: actualite.titre,
+		eyebrow: actualite.datePublication ? (actualite.datePublication|date('j') == 1 ? '1er' : actualite.datePublication|date('j')) ~ ' ' ~ mois[actualite.datePublication|date('n') - 1] ~ ' ' ~ actualite.datePublication|date('Y') : 'Actualité',
+		crumbs: [{label: parametres.menu_actualite|default('Actualités'), url: path('app_actualites')}]
+	} %}
+
+	<section class="section">
+		<div class="container">
+			<div class="row g-5">
+				<article class="col-lg-8">
+					{% if actualite.imageName %}
+						<div class="event-detail-media mb-4">
+							<img src="{{ asset('img/' ~ actualite.imageName) }}" alt="{{ actualite.titre }}">
+						</div>
+					{% endif %}
+					<div class="fs-5 text-muted-ag">{{ resume|nl2br }}</div>
+				</article>
+
+				<div class="col-lg-4">
+					<aside class="card-ag event-aside position-sticky">
+						<p class="fw-bold mb-2">Partager</p>
+						<div class="share-row">
+							<a class="btn-share" href="https://www.facebook.com/sharer/sharer.php?u={{ url_actu|url_encode }}" target="_blank" rel="noopener"><i class="fab fa-facebook-f me-1" aria-hidden="true"></i> Facebook</a>
+							<a class="btn-share" href="https://wa.me/?text={{ (actualite.titre ~ ' – ' ~ url_actu)|url_encode }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp me-1" aria-hidden="true"></i> WhatsApp</a>
+							<button type="button" class="btn-share" id="copyLink" data-url="{{ url_actu }}"><i class="fa fa-link me-1" aria-hidden="true"></i> <span>Copier le lien</span></button>
+						</div>
+					</aside>
+				</div>
+			</div>
+
+			<div class="mt-5">
+				<a href="{{ path('app_actualites') }}" class="link-arrow"><i class="fa fa-arrow-left" aria-hidden="true"></i> Toutes les actualités</a>
+			</div>
+		</div>
+	</section>
+{% endblock %}
+
+{% block javascripts %}
+	<script>
+		document.getElementById('copyLink')?.addEventListener('click', function () {
+			var btn = this;
+			navigator.clipboard.writeText(btn.dataset.url).then(function () {
+				btn.querySelector('span').textContent = 'Lien copié !';
+				setTimeout(function () { btn.querySelector('span').textContent = 'Copier le lien'; }, 2000);
+			});
+		});
+	</script>
+{% endblock %}

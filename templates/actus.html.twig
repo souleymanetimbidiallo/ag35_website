@@ -27,14 +27,13 @@
 								<div class="news-body">
 									{% if actualite.datePublication %}
 										<time class="news-date" datetime="{{ actualite.datePublication|date('Y-m-d') }}">
-											{{ actualite.datePublication|date('j') }} {{ mois[actualite.datePublication|date('n') - 1] }} {{ actualite.datePublication|date('Y') }}
+											{{ actualite.datePublication|date('j') == 1 ? '1er' : actualite.datePublication|date('j') }} {{ mois[actualite.datePublication|date('n') - 1] }} {{ actualite.datePublication|date('Y') }}
 										</time>
 									{% endif %}
 									<h2>{{ actualite.titre }}</h2>
-									<p>{{ actualite.description|striptags }}</p>
-									{% if parametres.lien_actualite %}
-										<a href="{{ parametres.lien_actualite }}" class="link-arrow mt-auto pt-2" target="_blank" rel="noopener">Lire la suite <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
-									{% endif %}
+									{% set resume = actualite.description|striptags|trim %}
+									<p>{{ resume|length > 200 ? resume|slice(0, 197)|trim ~ '…' : resume }}</p>
+									<a href="{{ path('app_actualite_details', {id: actualite.id}) }}" class="link-arrow mt-auto pt-2">Lire la suite <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
 								</div>
 							</article>
 						</div>

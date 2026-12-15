@@ -438,10 +438,16 @@ a:hover { color: var(--ag-green-900); }
     overflow: hidden;
 }
 .service-icon img { width: 40px; height: 40px; object-fit: contain; }
+.service-icon i { font-size: 1.6rem; }
 .col:nth-child(3n+2) .service-icon { background: var(--ag-yellow-100); }
 .col:nth-child(3n+3) .service-icon { background: var(--ag-red-100); }
 .service-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
 .service-card p { color: var(--ag-muted); margin: 0; font-size: .95rem; }
+a.service-card { display: block; color: inherit; text-decoration: none; }
+a.service-card:focus-visible { outline: 3px solid var(--gn-yellow); outline-offset: 2px; }
+.service-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-weight: 600; font-size: .9rem; color: var(--ag-green-700); }
+a.service-card:hover .service-more i { transform: translateX(3px); }
+.service-more i { transition: transform .2s; }
 
 /* --------------------------------------------------------------------------
    Bloc vidéo
@@ -735,7 +741,7 @@ a:hover { color: var(--ag-green-900); }
     position: absolute; top: 24px; right: 24px;
     font-size: 2.25rem; font-weight: 800; line-height: 1; color: var(--ag-green-100);
 }
-.value-card h3 { position: relative; }
+.value-card h3 { position: relative; padding-right: 56px; } /* ne pas passer sous le numéro */
 
 .team-card { text-align: center; }
 .team-photo {
@@ -925,3 +931,54 @@ a:hover { color: var(--ag-green-900); }
 .legal-table th { background: var(--ag-green-100); color: var(--ag-green-900); white-space: nowrap; }
 .legal-table td { color: var(--ag-muted); vertical-align: top; }
 mark.todo { background: var(--ag-yellow-100); color: #7A6100; border: 1px dashed #D9B300; border-radius: 6px; padding: 1px 6px; font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   Organigramme (page À propos)
+   -------------------------------------------------------------------------- */
+.org-chart { display: flex; flex-direction: column; align-items: center; }
+.org-level {
+    position: relative;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+    width: 100%;
+    padding-top: 32px;
+}
+.org-level:first-child { padding-top: 0; }
+/* Trait vertical qui relie chaque niveau au précédent */
+.org-level:not(:first-child)::before {
+    content: ""; position: absolute; top: 0; left: 50%;
+    width: 2px; height: 32px; background: var(--ag-line); transform: translateX(-50%);
+}
+.org-node {
+    background: var(--ag-white);
+    border: 1px solid var(--ag-line);
+    border-radius: var(--ag-radius);
+    padding: 16px 20px;
+    width: 260px; max-width: 100%;
+    text-align: center;
+    position: relative; z-index: 1;
+}
+.org-node h3 { font-size: 1rem; font-weight: 700; margin: 0 0 4px; color: var(--ag-ink); }
+.org-node p { font-size: .875rem; color: var(--ag-muted); margin: 0; }
+.org-node-ag { background: var(--ag-green-100); border-color: transparent; width: 340px; }
+.org-node-lead { background: var(--ag-green-900); border-color: var(--ag-green-900); }
+.org-node-lead h3 { color: var(--ag-white); }
+.org-node-lead p { color: rgba(255, 255, 255, .75); }
+.org-node-side { border-style: dashed; background: var(--ag-yellow-100); }
+.org-poles { flex-direction: column; align-items: center; }
+.org-poles-label {
+    position: relative; z-index: 1;
+    font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ag-green-700); background: var(--ag-cream);
+    border: 1px solid var(--ag-line); border-radius: 999px; padding: 4px 14px;
+}
+.org-poles-grid {
+    list-style: none; margin: 0; padding: 20px 0 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%;
+    border-top: 2px solid var(--ag-line); margin-top: -13px;
+}
+.org-node-pole { width: 250px; text-align: left; border-top: 3px solid var(--ag-green-600); }
+.org-contact { text-align: center; color: var(--ag-muted); margin: 28px 0 0; }
+.org-contact a { color: var(--ag-green-700); font-weight: 600; }
+@media (max-width: 575.98px) {
+    .org-node, .org-node-ag { width: 100%; }
+}

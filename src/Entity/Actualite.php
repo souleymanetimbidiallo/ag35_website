@@ -20,7 +20,8 @@ class Actualite
     #[ORM\Column(length: 100)]
     private ?string $titre = null;
 
-    #[ORM\Column(length: 255)]
+    // Texte complet de l'actualité (les cartes n'en affichent que le début)
+    #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]

@@ -31,6 +31,34 @@
 						<h2 class="h4 mb-3">À propos de l'événement</h2>
 						<p class="fs-5 text-muted-ag">{{ evenement.commentaire|nl2br }}</p>
 					{% endif %}
+
+					{% for message in app.flashes('inscription') %}
+						<div class="alert-ag mt-4" role="status" id="inscription">
+							<i class="fa fa-check-circle mt-1" aria-hidden="true"></i>
+							<span>{{ message }}</span>
+						</div>
+					{% endfor %}
+
+					{% if form %}
+						{% form_theme form 'bootstrap_5_layout.html.twig' %}
+						<div class="card-ag form-card h-auto mt-4" id="inscription">
+							<h2 class="h4 mb-1">Je m'inscris</h2>
+							<p class="text-muted-ag mb-4">Inscrivez-vous pour nous aider à préparer l'accueil.</p>
+							{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+								<div class="row g-3">
+									<div class="col-md-6">{{ form_row(form.prenom, {attr: {class: 'form-control', autocomplete: 'given-name'}}) }}</div>
+									<div class="col-md-6">{{ form_row(form.nom, {attr: {class: 'form-control', autocomplete: 'family-name'}}) }}</div>
+									<div class="col-md-6">{{ form_row(form.email, {attr: {class: 'form-control', autocomplete: 'email', placeholder: 'vous@exemple.fr'}}) }}</div>
+									<div class="col-md-6">{{ form_row(form.telephone, {attr: {class: 'form-control', autocomplete: 'tel'}}) }}</div>
+									<div class="col-md-6">{{ form_row(form.nombrePersonnes, {attr: {class: 'form-control', min: 1, max: 10}}) }}</div>
+									<div class="col-12">
+										<button type="submit" class="btn btn-primary px-4">Valider mon inscription</button>
+										<p class="small text-muted-ag mt-3 mb-0">Vos informations servent uniquement à l'organisation de cet événement. <a href="{{ path('app_confidentialite') }}">En savoir plus</a></p>
+									</div>
+								</div>
+							{{ form_end(form) }}
+						</div>
+					{% endif %}
 				</div>
 
 				<div class="col-lg-5">
@@ -41,7 +69,7 @@
 									<span class="ico"><i class="fa fa-calendar-alt" aria-hidden="true"></i></span>
 									<div>
 										<small>Date</small>
-										<strong>{{ jours[evenement.dateDebut|date('w')]|capitalize }} {{ evenement.dateDebut|date('j') }} {{ mois[evenement.dateDebut|date('n') - 1] }} {{ evenement.dateDebut|date('Y') }}</strong>
+										<strong>{{ jours[evenement.dateDebut|date('w')]|capitalize }} {{ evenement.dateDebut|date('j') == 1 ? '1er' : evenement.dateDebut|date('j') }} {{ mois[evenement.dateDebut|date('n') - 1] }} {{ evenement.dateDebut|date('Y') }}</strong>
 									</div>
 								</li>
 								<li>
@@ -76,6 +104,14 @@
 							<a class="btn btn-ag-yellow w-100 mb-4" href="{{ evenement.lienBilleterie }}" target="_blank" rel="noopener">
 								<i class="fa fa-ticket-alt me-1" aria-hidden="true"></i> Réserver ma place
 							</a>
+						{% endif %}
+
+						{% if evenement.dateDebut|date('U') >= 'now'|date('U') %}
+							<p class="fw-bold mb-2">Ajouter à mon agenda</p>
+							<div class="share-row mb-4">
+								<a class="btn-share" href="{{ lien_google_agenda }}" target="_blank" rel="noopener"><i class="fab fa-google me-1" aria-hidden="true"></i> Google Agenda</a>
+								<a class="btn-share" href="{{ path('app_evenement_ics', {id: evenement.id}) }}"><i class="fa fa-calendar-plus me-1" aria-hidden="true"></i> Apple, Outlook (.ics)</a>
+							</div>
 						{% endif %}
 
 						<p class="fw-bold mb-2">Partager</p>

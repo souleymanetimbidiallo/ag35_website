@@ -64,33 +64,67 @@
 		</section>
 	{% endif %}
 
-	{# Bureau #}
-	{% if bureau|length > 0 %}
-		<section class="section" aria-labelledby="titre-bureau">
-			<div class="container">
-				<div class="section-head center">
-					<span class="eyebrow">L'équipe</span>
-					<h2 class="section-title" id="titre-bureau">{{ parametres.nos_gouvernances|default('Gouvernance & Bureau') }}</h2>
-					<p class="section-lead">{{ parametres.texte_nos_gouvernances }}</p>
+	{# Organisation : postes uniquement, pas de noms (le bureau change à chaque mandat) #}
+	{% set poles = [
+		{titre: 'Relations extérieures', mission: 'Liens avec les partenaires, les institutions et les autres associations guinéennes.'},
+		{titre: 'Communication', mission: 'Site, réseaux sociaux et annonces de l\'association.'},
+		{titre: 'Affaires culturelles', mission: 'Fêtes, journées culturelles et mise en valeur de la culture guinéenne.'},
+		{titre: 'Affaires sportives', mission: 'Tournois, rencontres sportives et activités de loisirs.'},
+		{titre: 'Affaires sociales', mission: 'Entraide, soutien dans les démarches et aide aux membres en difficulté.'},
+		{titre: 'Affaires étudiantes', mission: 'Accueil des nouveaux étudiant·es, logement et orientation.'},
+		{titre: 'Projets', mission: 'Montage et suivi des projets de l\'association.'}
+	] %}
+	<section class="section" aria-labelledby="titre-bureau">
+		<div class="container">
+			<div class="section-head center">
+				<span class="eyebrow">L'équipe</span>
+				<h2 class="section-title" id="titre-bureau">{{ parametres.nos_gouvernances|default('Gouvernance & Bureau') }}</h2>
+				<p class="section-lead">{{ parametres.texte_nos_gouvernances }}</p>
+			</div>
+
+			<div class="org-chart">
+				<div class="org-level">
+					<div class="org-node org-node-ag">
+						<h3>Assemblée générale</h3>
+						<p>Réunit tous les membres, élit le bureau et vote les grandes orientations.</p>
+					</div>
 				</div>
-				<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4 justify-content-center">
-					{% for membre in bureau %}
-						<div class="col">
-							<article class="card-ag team-card">
-								{% if membre.imageName %}
-									<img class="team-photo" src="{{ asset('img/' ~ membre.imageName) }}" alt="Photo de {{ membre.prenom }} {{ membre.nom }}" loading="lazy">
-								{% else %}
-									<span class="team-photo avatar-initials" aria-hidden="true">{{ membre.prenom|first|upper }}{{ membre.nom|first|upper }}</span>
-								{% endif %}
-								<h3>{{ membre.prenom }} {{ membre.nom|capitalize }}</h3>
-								{% if membre.fonction %}<span class="team-role">{{ membre.fonction }}</span>{% endif %}
-							</article>
-						</div>
-					{% endfor %}
+				<div class="org-level org-level-head">
+					<div class="org-node org-node-lead">
+						<h3>Présidence</h3>
+						<p>Représente l'association et coordonne le bureau.</p>
+					</div>
+					<div class="org-node org-node-side">
+						<h3>Conseillers</h3>
+						<p>Accompagnent le bureau de leur expérience.</p>
+					</div>
+				</div>
+				<div class="org-level">
+					<div class="org-node">
+						<h3>Secrétariat général</h3>
+						<p>Organisation, comptes rendus et suivi administratif.</p>
+					</div>
+					<div class="org-node">
+						<h3>Trésorerie</h3>
+						<p>Budget, cotisations et dons.</p>
+					</div>
+				</div>
+				<div class="org-level org-poles">
+					<span class="org-poles-label">Les pôles</span>
+					<ul class="org-poles-grid">
+						{% for pole in poles %}
+							<li class="org-node org-node-pole">
+								<h3>{{ pole.titre }}</h3>
+								<p>{{ pole.mission }}</p>
+							</li>
+						{% endfor %}
+					</ul>
 				</div>
 			</div>
-		</section>
-	{% endif %}
+
+			<p class="org-contact">Pour joindre un pôle, <a href="{{ path('app_contact') }}">écrivez-nous</a> en précisant le pôle concerné.</p>
+		</div>
+	</section>
 
 	{# Partenaires #}
 	{% if partenaires is not null and partenaires|length > 0 %}

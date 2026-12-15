@@ -107,7 +107,7 @@
 						<span class="next-event-tag"><i class="fa fa-bell" aria-hidden="true"></i> Prochain événement · {{ quand }}</span>
 						<h2 id="titre-prochain">{{ prochain.titre }}</h2>
 						<p class="next-event-meta">
-							<span><i class="fa fa-calendar-alt" aria-hidden="true"></i>{{ jours[debut|date('w')]|capitalize }} {{ debut|date('j') }} {{ mois_longs[debut|date('n') - 1] }} {{ debut|date('Y') }} à {{ debut|date('G\\hi') }}</span>
+							<span><i class="fa fa-calendar-alt" aria-hidden="true"></i>{{ jours[debut|date('w')]|capitalize }} {{ debut|date('j') == 1 ? '1er' : debut|date('j') }} {{ mois_longs[debut|date('n') - 1] }} {{ debut|date('Y') }} à {{ debut|date('G\\hi') }}</span>
 							{% if prochain.adresse %}<span><i class="fa fa-map-marker-alt" aria-hidden="true"></i>{{ prochain.adresse }}</span>{% endif %}
 							{% if prochain.prix %}<span><i class="fa fa-ticket-alt" aria-hidden="true"></i>{{ prochain.prix matches '/^\\d+$/' ? prochain.prix ~ ' €' : prochain.prix }}</span>{% endif %}
 						</p>
@@ -135,17 +135,19 @@
 				<div class="row row-cols-1 row-cols-md-2 row-cols-lg-{{ services|length == 4 ? 4 : 3 }} g-4">
 					{% for service in services %}
 						<div class="col">
-							<article class="service-card">
+							{% set tag = service.lien ? 'a' : 'article' %}
+							<{{ tag }} class="service-card"{% if service.lien %} href="{{ service.lien }}"{% endif %}>
 								<div class="service-icon">
 									{% if service.imageName %}
 										<img src="{{ asset('img/' ~ service.imageName) }}" alt="">
 									{% else %}
-										<i class="fa fa-hands-helping text-primary" aria-hidden="true"></i>
+										<i class="fa {{ service.icone|default('fa-hands-helping') }} text-primary" aria-hidden="true"></i>
 									{% endif %}
 								</div>
 								<h3>{{ service.titre }}</h3>
 								<p>{{ service.descriptif }}</p>
-							</article>
+								{% if service.lien %}<span class="service-more">En savoir plus <i class="fa fa-arrow-right" aria-hidden="true"></i></span>{% endif %}
+							</{{ tag }}>
 						</div>
 					{% endfor %}
 				</div>
@@ -227,13 +229,13 @@
 								<div class="news-body">
 									{% if actualite.datePublication %}
 										<time class="news-date" datetime="{{ actualite.datePublication|date('Y-m-d') }}">
-											{{ actualite.datePublication|date('j') }} {{ mois_actu[actualite.datePublication|date('n') - 1] }} {{ actualite.datePublication|date('Y') }}
+											{{ actualite.datePublication|date('j') == 1 ? '1er' : actualite.datePublication|date('j') }} {{ mois_actu[actualite.datePublication|date('n') - 1] }} {{ actualite.datePublication|date('Y') }}
 										</time>
 									{% endif %}
 									<h3>{{ actualite.titre }}</h3>
 									{% set resume = actualite.description|striptags|trim %}
 									<p>{{ resume|length > 160 ? resume|slice(0, 157)|trim ~ '…' : resume }}</p>
-									<a href="{{ path('app_actualites') }}" class="link-arrow mt-auto pt-2">Lire <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+									<a href="{{ path('app_actualite_details', {id: actualite.id}) }}" class="link-arrow mt-auto pt-2">Lire <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
 								</div>
 							</article>
 						</div>
