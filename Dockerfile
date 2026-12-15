@@ -15,4 +15,5 @@ WORKDIR /var/www/html
 COPY . .
 # URL factice : évite que Doctrine se connecte pour détecter la version pendant cache:clear
 RUN DATABASE_URL="mysql://build:build@127.0.0.1:3306/build?serverVersion=mariadb-11.0.0" composer install --no-dev --optimize-autoloader --no-interaction \
+ && echo "ASSET_VERSION=$(cat public/css/*.css public/js/*.js | md5sum | cut -c1-8)" >> .env \
  && chown -R www-data:www-data var public
