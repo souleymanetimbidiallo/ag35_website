@@ -6,6 +6,9 @@ framework:
     # Cloudflare Tunnel / reverse proxy : sinon Symfony génère des URL en http
     trusted_proxies: '127.0.0.1,172.16.0.0/12'
     trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
+    # Ajoute ?<version> aux URL des assets : Cloudflare et les navigateurs reprennent le CSS/JS à chaque changement
+    assets:
+        version: '%env(ASSET_VERSION)%'
 
     # Enables session support. Note that the session will ONLY be started if you read or write from it.
     # Remove or comment this section to explicitly disable session support.
