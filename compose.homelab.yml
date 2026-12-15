@@ -1,0 +1,46 @@
+# Lancement : docker compose -f compose.homelab.yml up -d --build
+# Avec le tunnel Cloudflare : ajouter --profile tunnel
+services:
+  app:
+    build: .
+    image: ag35-app
+    restart: unless-stopped
+    env_file: .env.prod.local
+    ports: ["127.0.0.1:8090:80"]
+    volumes: &uploads
+      - uploads_img:/var/www/html/public/img/ag35
+      - uploads_pdf:/var/www/html/public/pdf
+      - uploads_files:/var/www/html/public/uploads/fichiers
+    depends_on: [db]
+
+  # Envoie les e-mails mis en file d'attente (Messenger, transport doctrine)
+  worker:
+    image: ag35-app
+    pull_policy: never
+    restart: unless-stopped
+    env_file: .env.prod.local
+    command: php bin/console messenger:consume async --time-limit=3600 -vv
+    user: www-data
+    volumes: *uploads
+    depends_on: [db]
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    env_file: .env.prod.local
+    volumes: [db_data:/var/lib/mysql]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    # Tunnel géré en local (cloudflared tunnel create) : la route vers l'app est donnée ici
+    command: tunnel --no-autoupdate run --url http://app:80
+    env_file: .env.prod.local
+    profiles: [tunnel]
+    depends_on: [app]
+
+volumes:
+  db_data:
+  uploads_img:
+  uploads_pdf:
+  uploads_files:
