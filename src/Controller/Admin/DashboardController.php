@@ -7,6 +7,7 @@ use App\Entity\Adhesions;
 use App\Entity\Admin;
 use App\Entity\Contact;
 use App\Entity\Evenement;
+use App\Entity\Inscription;
 use App\Entity\Guide;
 use App\Entity\Media;
 use App\Entity\Membre;
@@ -115,6 +116,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Contenu du site');
         yield MenuItem::linkToCrud('Actualités', 'fas fa-newspaper', Actualite::class);
         yield MenuItem::linkToCrud('Événements', 'fas fa-calendar-alt', Evenement::class);
+        yield MenuItem::linkToCrud('Inscriptions', 'fas fa-user-check', Inscription::class);
         yield MenuItem::linkToCrud('Galerie', 'fas fa-photo-video', Media::class);
         yield MenuItem::linkToCrud('Services', 'fas fa-concierge-bell', Service::class);
         yield MenuItem::linkToCrud('Témoignages', 'fas fa-comments', Temoin::class);

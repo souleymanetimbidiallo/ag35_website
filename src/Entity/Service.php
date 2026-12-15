@@ -30,6 +30,14 @@ class Service
     #[ORM\Column(nullable: true)]
     private ?string $imageName = null;
 
+    // Classe Font Awesome 5 (ex. « fa-home »), utilisée quand il n'y a pas d'image
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $icone = null;
+
+    // Page vers laquelle mène la carte (ex. « /hebergement »)
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $lien = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -83,5 +91,29 @@ class Service
     public function getImageName(): ?string
     {
         return $this->imageName;
+    }
+
+    public function getIcone(): ?string
+    {
+        return $this->icone;
+    }
+
+    public function setIcone(?string $icone): self
+    {
+        $this->icone = $icone;
+
+        return $this;
+    }
+
+    public function getLien(): ?string
+    {
+        return $this->lien;
+    }
+
+    public function setLien(?string $lien): self
+    {
+        $this->lien = $lien;
+
+        return $this;
     }
 }

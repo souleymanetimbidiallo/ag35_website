@@ -15,13 +15,19 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Entity\Evenement;
+use App\Entity\Inscription;
+use App\Form\InscriptionType;
+use App\Service\AgendaEvenement;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class EventController extends AbstractController
 {
 /**
  * @Route("/evenement/{id}", name="app_evenement_details")
  */
-public function show(EvenementRepository $evenementRepository, ParameterService $parameterService, MenuService $menuService, MesImageRepository $mesImageRepository, $id): Response
+public function show(EvenementRepository $evenementRepository, ParameterService $parameterService, MenuService $menuService, MesImageRepository $mesImageRepository, Request $request, EntityManagerInterface $manager, $id): Response
 {
     $parametres = [
         'site_name' => $parameterService->getSiteName(),
@@ -57,9 +63,31 @@ public function show(EvenementRepository $evenementRepository, ParameterService 
 
     $images = $mesImageRepository->findAll();
     $evenement = $evenementRepository->find($id);
+    if (!$evenement) {
+        throw $this->createNotFoundException();
+    }
+
+    // Inscription sur le site : seulement pour un événement à venir sans billetterie externe
+    $form = null;
+    if ($evenement->getDateDebut() > new \DateTime() && !$evenement->getLienBilleterie()) {
+        $inscription = (new Inscription())->setEvenement($evenement);
+        $form = $this->createForm(InscriptionType::class, $inscription);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $manager->persist($inscription);
+            $manager->flush();
+            $this->addFlash('inscription', 'Merci ' . $inscription->getPrenom() . ', votre inscription est enregistrée. À bientôt !');
+
+            return $this->redirect($this->generateUrl('app_evenement_details', ['id' => $evenement->getId()]) . '#inscription');
+        }
+    }
+
+    $url = $this->generateUrl('app_evenement_details', ['id' => $evenement->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
 
     return $this->render('details_event.html.twig', [
         'current_menu' => 'evenements',
+        'form' => $form ? $form->createView() : null,
+        'lien_google_agenda' => AgendaEvenement::lienGoogle($evenement, $url),
         'parametres' => $parametres,
         'images' => $images,
         'evenement' => $evenement
@@ -68,6 +96,19 @@ public function show(EvenementRepository $evenementRepository, ParameterService 
 
 
 
+
+/**
+ * @Route("/evenement/{id<\d+>}/agenda.ics", name="app_evenement_ics")
+ */
+public function ics(Evenement $evenement): Response
+{
+    $url = $this->generateUrl('app_evenement_details', ['id' => $evenement->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+
+    return new Response(AgendaEvenement::ics($evenement, $url), 200, [
+        'Content-Type' => 'text/calendar; charset=utf-8',
+        'Content-Disposition' => 'attachment; filename="ag35-evenement-' . $evenement->getId() . '.ics"',
+    ]);
+}
 
 /**
  * @Route("/evenements", name="app_evenements")

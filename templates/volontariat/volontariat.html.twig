@@ -29,8 +29,8 @@
 									{% if volontariat.lieu %}<span><i class="fa fa-map-marker-alt" aria-hidden="true"></i>{{ volontariat.lieu }}</span>{% endif %}
 									{% if volontariat.dateDebut %}
 										<span><i class="fa fa-calendar-alt" aria-hidden="true"></i>
-											{{ volontariat.dateDebut|date('j') }} {{ mois[volontariat.dateDebut|date('n') - 1] }}
-											{%- if volontariat.dateFin and volontariat.dateFin|date('Ymd') != volontariat.dateDebut|date('Ymd') %} – {{ volontariat.dateFin|date('j') }} {{ mois[volontariat.dateFin|date('n') - 1] }}{% endif %}
+											{{ volontariat.dateDebut|date('j') == 1 ? '1er' : volontariat.dateDebut|date('j') }} {{ mois[volontariat.dateDebut|date('n') - 1] }}
+											{%- if volontariat.dateFin and volontariat.dateFin|date('Ymd') != volontariat.dateDebut|date('Ymd') %} – {{ volontariat.dateFin|date('j') == 1 ? '1er' : volontariat.dateFin|date('j') }} {{ mois[volontariat.dateFin|date('n') - 1] }}{% endif %}
 											{{ (volontariat.dateFin ?: volontariat.dateDebut)|date('Y') }}
 										</span>
 									{% endif %}

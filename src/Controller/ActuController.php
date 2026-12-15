@@ -18,7 +18,35 @@ class ActuController extends AbstractController
      */
     public function index(ParameterService $parameterService, MenuService $menuService, ActualiteRepository $actualiteRepository, MesImageRepository $mesImageRepository, TexteService $texteService): Response
     {
-        $parametres = [
+        return $this->render('actus.html.twig', [
+            'current_menu' => 'actualites',
+            'parametres'   => $this->parametres($parameterService, $menuService, $texteService),
+            'actualites' => $actualiteRepository->findAll(),
+            'images' => $mesImageRepository->findAll()
+        ]);
+    }
+
+    /**
+     * @Route("/actualite/{id<\d+>}", name="app_actualite_details")
+     */
+    public function show(int $id, ParameterService $parameterService, MenuService $menuService, ActualiteRepository $actualiteRepository, MesImageRepository $mesImageRepository, TexteService $texteService): Response
+    {
+        $actualite = $actualiteRepository->find($id);
+        if (!$actualite) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('actu_detail.html.twig', [
+            'current_menu' => 'actualites',
+            'parametres'   => $this->parametres($parameterService, $menuService, $texteService),
+            'actualite' => $actualite,
+            'images' => $mesImageRepository->findAll()
+        ]);
+    }
+
+    private function parametres(ParameterService $parameterService, MenuService $menuService, TexteService $texteService): array
+    {
+        return [
             'site_name' => $parameterService->getSiteName(),
             'nom_association' => $parameterService->getParametreByName("nom_association"),
             'address' => $parameterService->getSiteAdresse(),
@@ -50,15 +78,5 @@ class ActuController extends AbstractController
             'texte_actu' => $texteService->getParametreByName('texte_actu'),
             'lien_donation' => $texteService->getParametreByName('lien_donation')
         ];
-        $images = $mesImageRepository->findAll();
-
-        $actualites = $actualiteRepository->findAll();
-
-        return $this->render('actus.html.twig', [
-            'current_menu' => 'actualites',
-            'parametres'   => $parametres,
-            'actualites' => $actualites,
-            'images' => $images
-        ]);
     }
 }

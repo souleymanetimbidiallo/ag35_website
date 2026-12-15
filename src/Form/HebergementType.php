@@ -22,7 +22,7 @@ class HebergementType extends AbstractType
         ->add('nom', TextType::class, [
             'attr' => [
                 'class' => 'form-control',
-                'placeholder' => 'Entrez votre Nom',
+                'placeholder' => 'Entrez votre nom',
             ],
             'label' => 'Nom',
             'row_attr' => [
@@ -59,8 +59,8 @@ class HebergementType extends AbstractType
         ])
             ->add('universite', ChoiceType::class, [
                 'choices' => [
-                    'Universite Rennes' => 'Universite Rennes 1',
-                    'Universite Rennes 2' => 'Universite Rennes 2',
+                    'Université de Rennes' => 'Universite Rennes 1',
+                    'Université Rennes 2' => 'Universite Rennes 2',
                     'Autre' => 'autre',
                 ],
                 'row_attr' => [

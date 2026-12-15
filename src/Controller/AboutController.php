@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Repository\MembreRepository;
 use App\Repository\MesImageRepository;
 use App\Repository\ParamImageRepository;
 use App\Repository\ValeurRepository;
@@ -19,7 +18,7 @@ class AboutController extends AbstractController
      * @Route("/about", name="app_about")
      */
 
-    public function index(ParameterService $parameterService, MembreRepository $membreRepository, ValeurRepository $valeurRep, ParamImageRepository $paramImageRepository, MenuService $menuService, MesImageRepository $mesImageRepository, TexteService $texteService): Response
+    public function index(ParameterService $parameterService, ValeurRepository $valeurRep, ParamImageRepository $paramImageRepository, MenuService $menuService, MesImageRepository $mesImageRepository, TexteService $texteService): Response
     {
 
         $parametres = [
@@ -55,7 +54,6 @@ class AboutController extends AbstractController
         ];
 
 
-        $membresBureau = $membreRepository->findByCustomQuery();
         $valeurs = $valeurRep->findAll();
         $partenaires = $paramImageRepository->findAll();
         $images = $mesImageRepository->findAll();
@@ -65,7 +63,6 @@ class AboutController extends AbstractController
         return $this->render('about.html.twig', [
             'current_menu' => 'about',
             'parametres' => $parametres,
-            'bureau' => $membresBureau,
             'valeurs' => $valeurs,
             'images' => $images,
             'partenaires' => $partenaires

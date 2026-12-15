@@ -174,4 +174,9 @@ class Evenement
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return (string) $this->titre . ($this->dateDebut ? ' (' . $this->dateDebut->format('d/m/Y') . ')' : '');
+    }
 }

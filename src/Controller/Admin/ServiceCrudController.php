@@ -45,5 +45,9 @@ class ServiceCrudController extends AbstractCrudController
             ->onlyOnForms(); // Afficher le champ uniquement sur les formulaires
         yield TextareaField::new('descriptif')
             ->hideOnIndex();
+        yield TextField::new('icone', 'Icône')
+            ->setHelp('Classe Font Awesome 5, ex. fa-home (liste : fontawesome.com/v5/search). Ignorée si une photo est choisie.');
+        yield TextField::new('lien', 'Lien')
+            ->setHelp('Page vers laquelle mène la carte, ex. /hebergement. Laisser vide pour une carte sans lien.');
     }
 }
