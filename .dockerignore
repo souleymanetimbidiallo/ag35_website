@@ -1,0 +1,8 @@
+.git
+vendor
+node_modules
+var
+public/bundles
+*.sql
+.env.local
+.env.*.local
