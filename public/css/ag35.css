@@ -41,6 +41,8 @@
 /* --------------------------------------------------------------------------
    Base
    -------------------------------------------------------------------------- */
+/* Sur mobile, les gouttières g-5 dépassent les marges du conteneur et font défiler la page sur le côté */
+@media (max-width: 575.98px) { .g-5 { --bs-gutter-x: 1.5rem; } }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--ag-header-h) + 16px); }
 
 body {
@@ -618,7 +620,7 @@ a.service-card:hover .service-more i { transform: translateX(3px); }
     color: rgba(255, 255, 255, .72);
     margin-top: 0;
 }
-.site-footer .footer-main { padding: 72px 0 48px; }
+.site-footer .footer-main { padding-top: 72px; padding-bottom: 48px; }
 .site-footer h2 {
     color: var(--ag-white);
     font-size: 1rem;
