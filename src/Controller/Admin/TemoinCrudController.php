@@ -41,8 +41,9 @@ class TemoinCrudController extends AbstractCrudController
         yield TextField::new('fonction');
         yield TextField::new('imageName');
         yield ImageField::new('imageName')
-            ->setBasePath('/img') // Chemin de base pour afficher l'image
+            ->setBasePath('/img/ag35') // Chemin de base pour afficher l'image
             ->setUploadDir('public/img/ag35')
+            ->setUploadedFileNamePattern('[slug]-[timestamp].[extension]')
             ->setLabel('Photo') // Libellé du champ
             ->onlyOnForms(); // Afficher le champ uniquement sur les formulaires
         yield TextareaField::new('descriptif')

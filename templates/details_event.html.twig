@@ -9,7 +9,7 @@
 {% block og_title %}{{ evenement.titre }}{% endblock %}
 {% block og_description %}{{ evenement.commentaire }}{% endblock %}
 {% block og_url %}{{ url_event }}{% endblock %}
-{% block og_image %}{{ evenement.imageName ? absolute_url(asset('img/' ~ evenement.imageName)) : absolute_url(asset('img/logo_ag35.png')) }}{% endblock %}
+{% block og_image %}{{ evenement.imageName ? absolute_url(asset('img/ag35/' ~ evenement.imageName)) : absolute_url(asset('img/logo_ag35.png')) }}{% endblock %}
 
 {% block body %}
 	{% include 'components/page_hero.html.twig' with {
@@ -24,7 +24,7 @@
 				<div class="col-lg-7">
 					{% if evenement.imageName %}
 						<div class="event-detail-media mb-4">
-							<img src="{{ asset('img/' ~ evenement.imageName) }}" alt="{{ evenement.titre }}">
+							<img src="{{ asset('img/ag35/' ~ evenement.imageName) }}" alt="{{ evenement.titre }}">
 						</div>
 					{% endif %}
 					{% if evenement.commentaire %}

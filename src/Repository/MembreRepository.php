@@ -39,21 +39,6 @@ class MembreRepository extends ServiceEntityRepository
         }
     }
  
-    public function findByCustomQuery(): array
-    {
-        $entityManager = $this->getEntityManager();
-
-        $query = $entityManager->createQuery(
-            'SELECT m
-        FROM App\Entity\Membre m
-        WHERE m.bureau = true
-        AND m.fonction IS NOT NULL'
-        );
-
-        // Retourne les membres qui respectent la requête
-        return $query->getResult();
-    }
-
     //    /**
     //     * @return Membre[] Returns an array of Membre objects
     //     */

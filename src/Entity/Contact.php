@@ -29,7 +29,7 @@ class Contact
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $titre = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(type: Types::TEXT)]
     private ?string $message = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
