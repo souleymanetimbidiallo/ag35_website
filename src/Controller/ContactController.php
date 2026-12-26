@@ -8,14 +8,15 @@ use App\Repository\MesImageRepository;
 use App\Service\MenuService;
 use App\Service\ParameterService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Repository\ServiceRepository;
 use App\Service\TexteService;
-use Mailgun\Mailgun;
-use Mailgun\HttpClient\HttpClientConfigurator;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 class ContactController extends AbstractController
 {
@@ -29,7 +30,9 @@ class ContactController extends AbstractController
         ServiceRepository $serviceRepository,
         MenuService $menuService,
         MesImageRepository $mesImageRepository,
-        TexteService $texteService
+        TexteService $texteService,
+        LoggerInterface $logger,
+        MailerInterface $mailer
     ): Response {
         $contact = new Contact();
         $form = $this->createForm(ContactType::class, null, [
@@ -41,29 +44,26 @@ class ContactController extends AbstractController
             $manager->persist($contact);
             $manager->flush();
 
-            // Configuration de Mailgun
-            $configurator = new HttpClientConfigurator();
-            $mailgunKey = $_ENV["MAILGUN_API_KEY"];
-            $configurator->setApiKey($mailgunKey);
-            $mgClient = new Mailgun($configurator);
-            $domain = "sandboxb71804ec757c4da09ddffea0996c7d80.mailgun.org";
-
             // Contenu de l'email
             $messageContent = $contact->getMessage() . "\n\n" .
                             "Nom: " . $contact->getNom() . "\n" .
                             "Prénom: " . $contact->getPrenom() . "\n" .
                             "Téléphone: " . $contact->getTelephone();
 
-            $params = [
-                'from' => $contact->getEmail(),
-                'to' => 'hadjasorybintabah@gmail.com',
-                'subject' => $contact->getTitre(),
-                'text' => $messageContent,
-                'html' => nl2br($messageContent) // Convertir les sauts de ligne en balises <br> pour HTML
-            ];
+            // Le message est déjà enregistré (admin > Contacts) : un échec d'envoi ne doit pas afficher d'erreur au visiteur
+            try {
+                // Gmail refuse d'expédier au nom du visiteur : son adresse va dans « Répondre à »
+                $mailer->send((new Email())
+                    ->from($parameterService->getSiteEmail())
+                    ->to($parameterService->getSiteEmail())
+                    ->replyTo($contact->getEmail())
+                    ->subject($contact->getTitre())
+                    ->text($messageContent));
+            } catch (\Throwable $e) {
+                $logger->error('Envoi du message de contact impossible', ['exception' => $e]);
+            }
 
-            // Envoi de l'email via Mailgun
-            $mgClient->messages()->send($domain, $params);
+            $this->addFlash('contact', 'Merci, nous avons bien reçu votre message. Nous vous répondrons dans les plus brefs délais.');
 
             return $this->redirectToRoute('app_contact');
         }
@@ -109,13 +109,5 @@ class ContactController extends AbstractController
             'choices' => $choices,
             'images' => $images,
         ]);
-    }
-
-    /**
-     * @Route("/send-contact", name="send-contact")
-     */
-    public function sendMessage(): Response
-    {
-        return $this->render('contact.html.twig');
     }
 }

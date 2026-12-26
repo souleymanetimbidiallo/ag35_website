@@ -11,8 +11,6 @@ use Symfony\Component\Mime\Email;
 use App\Repository\EvenementRepository;
 use App\Entity\Newsletter;
 use App\Entity\Evenement;
-use Mailgun\Mailgun;
-use Mailgun\HttpClient\HttpClientConfigurator;
 use App\Service\ParameterService;
 use App\Service\MenuService;
 use App\Repository\MesImageRepository;
@@ -137,25 +135,7 @@ public function envoyerNewsletter(Request $request, MailerInterface $mailer, Par
 
         $sujet = $categorieSujet . ': ' . $sujetUser;
 
-        // Traitement de la pièce jointe s'il y en a une
         $pieceJointe = $request->files->get('piece_jointe');
-        $pieceJointePath = null;
-
-        if ($pieceJointe instanceof UploadedFile) {
-            // Déplacer la pièce jointe vers le dossier des pièces jointes
-            $pieceJointePath = $this->moveUploadedFile($pieceJointe);
-        }
-
-        // Création d'une instance du configurateur HttpClientConfigurator
-        $configurator = new HttpClientConfigurator();
-        $mailgunkey = $_ENV["MAILGUN_API_KEY"];
-        $configurator->setApiKey($mailgunkey);
-
-        // Création d'une instance du client Mailgun avec le configurateur
-        $mgClient = new Mailgun($configurator);
-
-        // Domaine Mailgun
-        $domain = "sandboxb71804ec757c4da09ddffea0996c7d80.mailgun.org";
 
         // Liste des destinataires
         $destinataires = [];
@@ -189,36 +169,17 @@ public function envoyerNewsletter(Request $request, MailerInterface $mailer, Par
                 $destinataire['lastName'], 
                 $contenu
             );
-            // Attachez la pièce jointe à l'e-mail si elle existe
-            $attachment = null;
-            if ($pieceJointePath !== null) {
-                // Créez un tableau avec les détails de la pièce jointe
-                $attachment = [
-                    'filePath' => $pieceJointePath,
-                    'filename' => $pieceJointe->getClientOriginalName()
-                ];
+            $message = (new Email())
+                ->from($parameterService->getSiteEmail())
+                ->to($destinataire['email'])
+                ->subject($sujet)
+                ->text($contenuMail);
+
+            if ($pieceJointe instanceof UploadedFile) {
+                $message->attach($pieceJointe->getContent(), $pieceJointe->getClientOriginalName(), $pieceJointe->getMimeType());
             }
 
-            // Construction des paramètres de l'e-mail
-            $params = [
-                'from' => 'hadjasorybintabah@gmail.com',
-                'to' => $destinataire['email'],
-                'subject' => $sujet,
-                'text' => $contenuMail,
-            ];
-
-            // Ajoutez la pièce jointe aux paramètres de l'e-mail si elle existe
-            if ($attachment !== null) {
-                $params['attachment'] = [
-                    [
-                        'filePath' => $attachment['filePath'],
-                        'filename' => $attachment['filename']
-                    ]
-                ];
-            }
-
-            // Envoi de l'e-mail via Mailgun
-            $mgClient->messages()->send($domain, $params);
+            $mailer->send($message);
         }
 
         return $this->redirectToRoute('envoyer_newsletter');
@@ -239,27 +200,4 @@ public function envoyerNewsletter(Request $request, MailerInterface $mailer, Par
     {
         return $this->render('envoyermail.html.twig');
     }
-
-        /**
-     * Déplacer le fichier téléchargé vers le dossier des pièces jointes.
-     *
-     * @param UploadedFile $file
-     * @return string Chemin de la pièce jointe déplacée
-     */
-    private function moveUploadedFile(UploadedFile $file): ?string
-    {
-        $uploadsDirectory = $this->getParameter('uploads_directory');
-        $fileName = uniqid().'.'.$file->guessExtension();
-    
-        try {
-            $file->move($uploadsDirectory, $fileName);
-            return $uploadsDirectory.'/'.$fileName;
-        } catch (FileException $e) {
-            return null;
-        }
-    }
-
 }
-
-
-

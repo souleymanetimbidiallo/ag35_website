@@ -20,10 +20,12 @@
 						<h2 class="h4 mb-1">Envoyer un message</h2>
 						<p class="text-muted-ag mb-4">Tous les champs sont obligatoires.</p>
 
-						<div id="message" style="display: none;" class="alert-ag mb-4" role="status">
-							<i class="fa fa-check-circle mt-1" aria-hidden="true"></i>
-							<span>Merci, nous avons bien reçu votre message. Nous vous répondrons dans les plus brefs délais.</span>
-						</div>
+						{% for message in app.flashes('contact') %}
+							<div class="alert-ag mb-4" role="status">
+								<i class="fa fa-check-circle mt-1" aria-hidden="true"></i>
+								<span>{{ message }}</span>
+							</div>
+						{% endfor %}
 
 						{{ form_start(form) }}
 							<div class="row g-0 gx-3">
