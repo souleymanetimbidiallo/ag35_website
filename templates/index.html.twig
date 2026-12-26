@@ -56,13 +56,13 @@
 									<div class="carousel-inner">
 										{% for s in slides %}
 											<div class="carousel-item {{ loop.first ? 'active' }}">
-												<img src="{{ asset('img/' ~ s) }}" alt="Vie de l'association AG35" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }}>
+												<img src="{{ asset('img/ag35/' ~ s) }}" alt="Vie de l'association AG35" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }}>
 											</div>
 										{% endfor %}
 									</div>
 								</div>
 							{% elseif slides|length == 1 %}
-								<img src="{{ asset('img/' ~ slides|first) }}" alt="Vie de l'association AG35" fetchpriority="high">
+								<img src="{{ asset('img/ag35/' ~ slides|first) }}" alt="Vie de l'association AG35" fetchpriority="high">
 							{% else %}
 								<img src="{{ asset('img/about.jpg') }}" alt="Vie de l'association AG35" fetchpriority="high">
 							{% endif %}
@@ -139,7 +139,7 @@
 							<{{ tag }} class="service-card"{% if service.lien %} href="{{ service.lien }}"{% endif %}>
 								<div class="service-icon">
 									{% if service.imageName %}
-										<img src="{{ asset('img/' ~ service.imageName) }}" alt="">
+										<img src="{{ asset('img/ag35/' ~ service.imageName) }}" alt="">
 									{% else %}
 										<i class="fa {{ service.icone|default('fa-hands-helping') }} text-primary" aria-hidden="true"></i>
 									{% endif %}
@@ -223,7 +223,7 @@
 							<article class="news-card">
 								<div class="news-media">
 									{% if actualite.imageName %}
-										<img src="{{ asset('img/' ~ actualite.imageName) }}" alt="" loading="lazy" onerror="this.remove()">
+										<img src="{{ asset('img/ag35/' ~ actualite.imageName) }}" alt="" loading="lazy" onerror="this.remove()">
 									{% endif %}
 								</div>
 								<div class="news-body">
@@ -260,7 +260,7 @@
 								<blockquote>{{ temoin.descriptif }}</blockquote>
 								<figcaption class="quote-author">
 									{% if temoin.imageName %}
-										<img src="{{ asset('img/' ~ temoin.imageName) }}" alt="" loading="lazy">
+										<img src="{{ asset('img/ag35/' ~ temoin.imageName) }}" alt="" loading="lazy">
 									{% else %}
 										<span class="avatar-initials" aria-hidden="true">{% for part in temoin.nom|split(' ')|slice(0, 2) %}{{ part|first|upper }}{% endfor %}</span>
 									{% endif %}
@@ -285,7 +285,7 @@
 				<div class="partners">
 					{% for partenaire in partenaires %}
 						<div class="partner">
-							<img src="{{ asset('img/' ~ partenaire.imageName) }}" alt="Logo partenaire" loading="lazy">
+							<img src="{{ asset('img/ag35/' ~ partenaire.imageName) }}" alt="Logo partenaire" loading="lazy">
 						</div>
 					{% endfor %}
 				</div>

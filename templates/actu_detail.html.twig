@@ -9,7 +9,7 @@
 {% block og_title %}{{ actualite.titre }}{% endblock %}
 {% block og_description %}{{ resume|length > 160 ? resume|slice(0, 157)|trim ~ '…' : resume }}{% endblock %}
 {% block og_url %}{{ url_actu }}{% endblock %}
-{% block og_image %}{{ actualite.imageName ? absolute_url(asset('img/' ~ actualite.imageName)) : absolute_url(asset('img/logo_ag35.png')) }}{% endblock %}
+{% block og_image %}{{ actualite.imageName ? absolute_url(asset('img/ag35/' ~ actualite.imageName)) : absolute_url(asset('img/logo_ag35.png')) }}{% endblock %}
 
 {% block body %}
 	{% include 'components/page_hero.html.twig' with {
@@ -24,7 +24,7 @@
 				<article class="col-lg-8">
 					{% if actualite.imageName %}
 						<div class="event-detail-media mb-4">
-							<img src="{{ asset('img/' ~ actualite.imageName) }}" alt="{{ actualite.titre }}">
+							<img src="{{ asset('img/ag35/' ~ actualite.imageName) }}" alt="{{ actualite.titre }}">
 						</div>
 					{% endif %}
 					<div class="fs-5 text-muted-ag">{{ resume|nl2br }}</div>
