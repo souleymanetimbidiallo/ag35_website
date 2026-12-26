@@ -97,7 +97,8 @@ class DashboardController extends AbstractDashboardController
     {
         return Assets::new()
             ->addHtmlContentToHead('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">')
-            ->addCssFile('css/admin.css');
+            ->addCssFile('css/admin.css')
+            ->addJsFile('js/mot-de-passe.js');
     }
 
     public function configureMenuItems(): iterable
